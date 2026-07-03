@@ -16,17 +16,6 @@ const SORT_OPTIONS = [
 
 const PAGE_SIZE = 12;
 
-// ─── helper: sort + paginate entirely in JS ───────────────────────────────────
-function applyFrontend(allLogos, sort, page) {
-  const sorted = [...allLogos];
-  if (sort === "popular") sorted.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
-  else if (sort === "az") sorted.sort((a, b) => a.logoName.localeCompare(b.logoName));
-  else sorted.sort((a, b) => (b.id > a.id ? 1 : -1)); // newest = by id desc
-
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-  const logos = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  return { logos, totalPages };
-}
 
 function SkeletonCard() {
   return (
@@ -52,7 +41,7 @@ function LogoCard({ logo }) {
   const formats = ["SVG", "PNG", "AI", "CDR"]; // static — backend doesn't return formats
 
   return (
-    <div className="logo-card" onClick={(e)=>{
+    <div className="logo-card" onClick={(e) => {
       e.preventDefault();
       router.push(`/logo/${logo.slug}`);
     }}>
@@ -82,7 +71,7 @@ function LogoCard({ logo }) {
 
       <div className="card-body">
         <div className="card-name">{logo.logoName}</div>
-        <span className="card-category">{logo.category[1]?logo.category[1]:logo.category[0]}</span>
+        <span className="card-category">{logo.category[1] ? logo.category[1] : logo.category[0]}</span>
 
         <div className="card-colors">
           {colors.slice(0, 3).map((c, i) => (
@@ -101,8 +90,7 @@ function LogoCard({ logo }) {
 }
 
 export default function LogosPage() {
-  // allLogos = full unfiltered data from API (filtered only by letter+category)
-  const [allLogos, setAllLogos] = useState([]);
+
   const [logos, setLogos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -113,8 +101,7 @@ export default function LogosPage() {
   const [sort, setSort] = useState("newest");
 
 
-  // ── Fetch from real API when letter or category changes ──────────────────────
-  const fetchAll = useCallback(async () => {
+  const fetchLogos = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -124,54 +111,28 @@ export default function LogosPage() {
         body: JSON.stringify({
           letter: activeLetter,
           category: activeCategory,
+          page,
         }),
       });
       if (!res.ok) throw new Error(`Server error ${res.status}`);
       const data = await res.json();
-      setAllLogos(data.logos ?? []);
+      setLogos(data.logos ?? []);
+      setTotalPages(data.totalPages ?? 1);
     } catch (err) {
       setError(err.message);
-      setAllLogos([]);
+      setLogos([]);
     } finally {
       setLoading(false);
     }
-  }, [activeLetter, activeCategory]);
+  }, [activeLetter, activeCategory, sort, page]);
 
-  // Re-fetch when filters change; reset page too
+  // fetch whenever page changes (also fires on mount)
   useEffect(() => {
-    setPage(1);
-    fetchAll();
-  }, [fetchAll]);
+    fetchLogos();
+  }, [fetchLogos]);
 
-  // ── Sort + paginate in JS whenever allLogos / sort / page changes ────────────
-  useEffect(() => {
-    const { logos: sliced, totalPages: tp } = applyFrontend(allLogos, sort, page);
-    setLogos(sliced);
-    setTotalPages(tp);
-  }, [allLogos, sort, page]);
-
-  // Reset to page 1 when sort changes (don't refetch — data already in memory)
-  useEffect(() => { setPage(1); }, [sort]);
-
-  const [categories, setCategories] = useState(["All"]);
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch("/api/catageory/home-list");
-        if (!res.ok) throw new Error(`Server error ${res.status}`);
-        const data = await res.json();
-
-        // API returns { categories: ["fashion", "sports", ...] }
-        const list = Array.isArray(data.categories) ? data.categories : [];
-        setCategories(["All", ...list]);
-      } catch (err) {
-        console.error("Failed to load categories", err);
-        setCategories(["All"]); // fallback so the UI doesn't break
-      }
-    };
-
-    fetchCategories();
-  }, []);
+  // reset to page 1 when filters/sort change (not when page itself changes)
+  useEffect(() => { setPage(1); }, [activeLetter, activeCategory, sort]);
 
   return (<>
     <style>{`
@@ -409,7 +370,7 @@ export default function LogosPage() {
           ))}
         </div>
 
-        <div className="cat-row">
+        {/* <div className="cat-row">
           {categories.map(c => (
             <button key={c}
               className={`cat-btn${activeCategory === c ? " active" : ""}`}
@@ -417,12 +378,12 @@ export default function LogosPage() {
               {c === "All" ? "All" : c.charAt(0).toUpperCase() + c.slice(1)}
             </button>
           ))}
-        </div>
+        </div> */}
 
         {error ? (
           <div className="error-state">
             <p>Failed to load logos: {error}</p>
-            <button onClick={fetchAll}>Try again</button>
+            <button onClick={fetchLogos}>Try again</button>
           </div>
         ) : (
           <div className="logos-grid">
