@@ -286,6 +286,11 @@ export default async function Page({ params }) {
         imageObjectSchema = {
           ...logo.imageObjectSchema,
           ...GLOBAL_IMAGE_LICENSE_META,
+          // "url" must be the page the image belongs to, not the site root.
+          // The stored schema pointed every logo at https://www.cdrlogo.com,
+          // which weakens the image -> page association in Google Images.
+          url: logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`,
+          mainEntityOfPage: logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`,
           contentUrl: logo.pngUrl || logo.webpUrl,
           thumbnailUrl: logo.webpUrl || logo.pngUrl,
           name: logo.logoName,
@@ -329,6 +334,17 @@ export default async function Page({ params }) {
     delete correctedLogo.industry;
   }
 
+  // Rewrite related thumbnails to the robots-blocked proxy before they are
+  // serialized into the page payload. Without this the raw CDN URLs of other
+  // logos would still appear in the initial HTML/RSC data, which is exactly
+  // what let Google Images associate them with this page.
+  const proxiedRelated = related.map((rel) => ({
+    ...rel,
+    webpUrl: rel.webpUrl
+      ? `/api/relogo?u=${encodeURIComponent(rel.webpUrl)}`
+      : rel.webpUrl,
+  }));
+
   // The h1 uses the clean logo name; <title> uses buildPageTitle().
   const h1Text = correctedLogo?.logoName || "";
   const pageTitle = h1Text;
@@ -363,7 +379,7 @@ export default async function Page({ params }) {
 
       <LogoDetail
         logo={correctedLogo}
-        initialRelated={related}
+        initialRelated={proxiedRelated}
         pageTitle={pageTitle}
         showH1={true}
       />

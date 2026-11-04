@@ -10,6 +10,19 @@ import Footer from "../../components/Footer";
 import Image from "next/image";
 import { toSearchSlug } from "../../utils/searchSlug";
 
+// Related-logo thumbnails load through a same-origin, robots-blocked proxy
+// (/api/ is disallowed in app/robots.js). This keeps the canvases visually
+// identical while stopping other logos' images being indexed as images of
+// this page (which is what caused Google Images to caption them with this
+// page's title). The canonical CDN URL is still used by each logo's own page
+// and by the image sitemap.
+const relatedThumbSrc = (url) =>
+    !url
+        ? ""
+        : url.startsWith("/api/relogo?")
+        ? url
+        : `/api/relogo?u=${encodeURIComponent(url)}`;
+
 export default function LogoDetail({ logo: initialLogo, initialRelated = [], pageTitle }) {
     const { slug } = useParams();
     const router = useRouter();
@@ -1074,7 +1087,7 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                                         // crawlable as a standalone content image.
                                                         <div
                                                             className="related-img-bg"
-                                                            style={{ backgroundImage: `url(${rel.webpUrl})` }}
+                                                            style={{ backgroundImage: `url(${relatedThumbSrc(rel.webpUrl)})` }}
                                                             role="img"
                                                             aria-label={`${rel.logoName || rel.brand} logo`}
                                                         />

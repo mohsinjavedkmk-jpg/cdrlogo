@@ -80,7 +80,8 @@ export async function middleware(req) {
     <priority>${r.priority}</priority>${r.image ? `
     <image:image>
       <image:loc>${escapeXml(r.image)}</image:loc>
-      <image:title>${escapeXml(r.imageTitle || "")}</image:title>
+      <image:title>${escapeXml(r.imageTitle || "")}</image:title>${r.imageCaption ? `
+      <image:caption>${escapeXml(r.imageCaption)}</image:caption>` : ""}
     </image:image>` : ""}
   </url>`).join("");
 

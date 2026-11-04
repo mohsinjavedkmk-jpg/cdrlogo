@@ -70,6 +70,11 @@ export async function GET() {
       priority: 0.9,
       image: l.webpUrl || null,
       imageTitle: l.logoName || null,
+      // Helps Google Images label the file with its own logo instead of the
+      // title of whichever page it was last seen on.
+      imageCaption: l.logoName
+        ? `${l.logoName} vector logo available in PNG, SVG, AI and CDR formats`
+        : null,
     }));
 
   // -------------------------------
