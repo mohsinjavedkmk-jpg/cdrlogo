@@ -286,6 +286,8 @@ export default async function Page({ params }) {
         imageObjectSchema = {
           ...logo.imageObjectSchema,
           ...GLOBAL_IMAGE_LICENSE_META,
+          // Referenced by the WebPage node below via primaryImageOfPage.
+          "@id": `${logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`}#primaryimage`,
           // "url" must be the page the image belongs to, not the site root.
           // The stored schema pointed every logo at https://www.cdrlogo.com,
           // which weakens the image -> page association in Google Images.
@@ -345,12 +347,39 @@ export default async function Page({ params }) {
       : rel.webpUrl,
   }));
 
+  // WebPage node: explicitly states which image is the primary image of this
+  // page. This stops an image that also appears in another page's "Related
+  // Logos" block from becoming that page's primary image (the Google Images
+  // "different image / different title" symptom).
+  const pageUrl =
+    correctedLogo?.canonicalUrl ||
+    (correctedLogo ? `${SITE_URL}/logo/${correctedLogo.slug}` : null);
+  const webPageSchema =
+    correctedLogo && pageUrl
+      ? {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "@id": pageUrl,
+          url: pageUrl,
+          name: correctedLogo.logoName,
+          ...(imageObjectSchema
+            ? { primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` } }
+            : {}),
+        }
+      : null;
+
   // The h1 uses the clean logo name; <title> uses buildPageTitle().
   const h1Text = correctedLogo?.logoName || "";
   const pageTitle = h1Text;
 
   return (
     <>
+      {webPageSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+        />
+      )}
       {imageObjectSchema && (
         <script
           type="application/ld+json"
