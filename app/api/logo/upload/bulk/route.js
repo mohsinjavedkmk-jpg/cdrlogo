@@ -555,24 +555,26 @@ function buildBreadcrumbSchema({ brand, logoName, canonicalUrl }) {
   };
 }
 
-function buildImageObjectSchema({ imageUrl, logoName, brand, canonicalUrl, description }) {
+function buildImageObjectSchema({ imageUrl, pngUrl, logoName, canonicalUrl, description }) {
   if (!imageUrl) return {};
   return {
     "@context": "https://schema.org",
     "@type": "ImageObject",
-    "contentUrl": imageUrl,
-    "url": imageUrl,
-    "width": 1200,
-    "height": 1200,
-    "encodingFormat": "image/webp",
-    "name": `${logoName}`,
+    "name": logoName,
+    "caption": logoName,
     "description": description || `${logoPhrase(logoName)} image on cdrlogo.com`,
-    "representativeOfPage": true,
+    "url": "https://www.cdrlogo.com",
+    "contentUrl": pngUrl || imageUrl,
+    "thumbnailUrl": imageUrl,
     "creator": { "@type": "Organization", "name": "CDRLogo", "url": "https://www.cdrlogo.com" },
+    "creditText": "CDRLogo Reference Library",
+    "copyrightNotice": "All trademarks belong to their respective owners",
+    "license": "https://www.cdrlogo.com/terms-of-service",
+    "acquireLicensePage": "https://www.cdrlogo.com/terms-of-service",
+    "representativeOfPage": true,
     "mainEntityOfPage": canonicalUrl,
   };
 }
-
 
 function buildFaqSchema(faqPairs) {
   if (!Array.isArray(faqPairs) || !faqPairs.length) return {};  // {} not []
@@ -1760,14 +1762,14 @@ Return ONLY JSON: { "description": "..." }`;
 async function generateMainDescription({
   logoName, brand, website, country, industry, isTemplate,
   canonicalUrl, relatedDescriptions = [], visualFacts = null,
-  searchProvider = "tavily", 
+  searchProvider = "tavily",
 }) {
   if (isTemplate) {
     const description = await generateTemplateDescription({ logoName, visualFacts });
     return { description, attemptsExhausted: false, attemptsUsed: 1, isEmergencyFallback: false };
   }
 
-const { hasResults, contextText } = await researchBrandFacts(logoName, brand);
+  const { hasResults, contextText } = await researchBrandFacts(logoName, brand);
 
   const focus = pickFocusAngle(relatedDescriptions.length, FOCUS_ANGLES, logoName);
 
@@ -2208,7 +2210,7 @@ Return ONLY valid JSON:
         {
           role: "system",
           content:
-          "You identify real-world brands, their country and industry from genuine knowledge only. You commit confidently when you actually know the brand, and only return blanks when the name truly doesn't correspond to any real brand you recognize. Return only JSON.",
+            "You identify real-world brands, their country and industry from genuine knowledge only. You commit confidently when you actually know the brand, and only return blanks when the name truly doesn't correspond to any real brand you recognize. Return only JSON.",
         },
         { role: "user", content: prompt },
       ],
@@ -3666,8 +3668,8 @@ async function processOneLogoFolder({ folderName, folderFiles, sharedFields, wat
     // ── Step E: build schema JSON-LD ────────────────────────────────────────
     const imageObjectSchema = buildImageObjectSchema({
       imageUrl: webpUrl,
+      pngUrl,
       logoName: displayLogoName,
-      brand: aiContent.brand,
       canonicalUrl,
       description: aiContent.imageObjectDescription,
     });
@@ -3731,19 +3733,19 @@ async function processOneLogoFolder({ folderName, folderFiles, sharedFields, wat
       },
     });
 
-console.log(`  [db] ✓ Saved ID: ${logo.id}`);
+    console.log(`  [db] ✓ Saved ID: ${logo.id}`);
 
-// ── Published summary: category + template category ──────────────────────
-console.log(
-  `  [published] "${displayLogoName}" (${finalSlug}) | status: ${logo.publishStatus}\n` +
-  `    ├─ type            : ${facts.isTemplate ? "TEMPLATE" : "BRAND LOGO"}\n` +
-  `    ├─ main category   : ${facts.mainCategory || "(none)"}\n` +
-  `    ├─ sub category    : ${facts.isTemplate ? "template" : (facts.subCategory || "(none)")}\n` +
-  `    ├─ db category[]   : [${(logo.category || []).join(", ")}]\n` +
-  `    ├─ template cat.   : ${facts.isTemplate ? `${facts.templateCategory || "(UNASSIGNED)"} (${facts.templateCategoryName || "-"})` : "n/a"}\n` +
-  `    ├─ template styles : ${facts.isTemplate ? `[${(facts.templateStyleTags || []).join(", ")}]` : "n/a"}\n` +
-  `    └─ needs review    : ${needsReview ? "YES" : "no"}`
-);
+    // ── Published summary: category + template category ──────────────────────
+    console.log(
+      `  [published] "${displayLogoName}" (${finalSlug}) | status: ${logo.publishStatus}\n` +
+      `    ├─ type            : ${facts.isTemplate ? "TEMPLATE" : "BRAND LOGO"}\n` +
+      `    ├─ main category   : ${facts.mainCategory || "(none)"}\n` +
+      `    ├─ sub category    : ${facts.isTemplate ? "template" : (facts.subCategory || "(none)")}\n` +
+      `    ├─ db category[]   : [${(logo.category || []).join(", ")}]\n` +
+      `    ├─ template cat.   : ${facts.isTemplate ? `${facts.templateCategory || "(UNASSIGNED)"} (${facts.templateCategoryName || "-"})` : "n/a"}\n` +
+      `    ├─ template styles : ${facts.isTemplate ? `[${(facts.templateStyleTags || []).join(", ")}]` : "n/a"}\n` +
+      `    └─ needs review    : ${needsReview ? "YES" : "no"}`
+    );
 
     return {
       success: true,
