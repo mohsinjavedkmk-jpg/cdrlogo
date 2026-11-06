@@ -554,7 +554,7 @@ function buildBreadcrumbSchema({ brand, logoName, canonicalUrl }) {
     ],
   };
 }
-
+// add creator
 function buildImageObjectSchema({ imageUrl, logoName, brand, canonicalUrl, description }) {
   if (!imageUrl) return {};
   return {
@@ -3677,6 +3677,7 @@ async function processOneLogoFolder({ folderName, folderFiles, sharedFields, wat
       logoName: displayLogoName,
       canonicalUrl,
     });
+  
 
     const faqSchema = faqSchemaForValidation;
 
