@@ -554,7 +554,7 @@ function buildBreadcrumbSchema({ brand, logoName, canonicalUrl }) {
     ],
   };
 }
-// add creator
+// add creator in buildimage
 function buildImageObjectSchema({ imageUrl, logoName, brand, canonicalUrl, description }) {
   if (!imageUrl) return {};
   return {
