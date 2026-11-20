@@ -76,7 +76,8 @@ function deepClean(value) {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
       if (k === "svgContent") {
-        out[k] = v;
+        // Removed from initial payload to reduce size.
+        // Fetched on-demand from CDN when user clicks "View SVG Code" or "Copy SVG".
         continue;
       }
       out[k] = deepClean(v);
@@ -217,7 +218,7 @@ export async function generateMetadata({ params }) {
 
     // Use the clean square PNG (falls back to webp) so the shared/indexed
     // image is the logo itself, not a cropped social card.
-    const ogImage = logo.pngUrl || logo.webpUrl || null;
+    const ogImage = logo.ogImageUrl || logo.pngUrl || logo.webpUrl || null;
 
     const twitterCard = logo.twitterCardType || "summary_large_image";
     const twitterTitle = metaTitle;
@@ -245,7 +246,7 @@ export async function generateMetadata({ params }) {
         type: ogType,
         siteName: "cdrlogo.com",
         ...(ogImage
-          ? { images: [{ url: ogImage, width: 1200, height: 1200, alt: logo.logoName }] }
+          ? { images: [{ url: ogImage, width: 1200, height: logo.ogImageUrl ? 630 : 1200, alt: logo.logoName }] }
           : {}),
       },
 
@@ -293,8 +294,12 @@ export default async function Page({ params }) {
           // which weakens the image -> page association in Google Images.
           url: logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`,
           mainEntityOfPage: logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`,
-          contentUrl: logo.pngUrl || logo.webpUrl,
+          contentUrl: logo.webpUrl,
           thumbnailUrl: logo.webpUrl || logo.pngUrl,
+          encodingFormat: (logo.webpUrl || "").toLowerCase().endsWith(".png") ? "image/png" :
+            (logo.webpUrl || "").toLowerCase().endsWith(".jpg") || (logo.webpUrl || "").toLowerCase().endsWith(".jpeg") ? "image/jpeg" :
+            (logo.webpUrl || "").toLowerCase().endsWith(".svg") ? "image/svg+xml" :
+            "image/webp",
           name: logo.logoName,
           caption: logo.logoName,
           width: 1200,

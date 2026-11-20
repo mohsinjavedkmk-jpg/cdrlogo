@@ -36,6 +36,10 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
     const [loading, setLoading] = useState(!initialLogo);
     const [error, setError] = useState(null);
 
+    // SVG content is fetched on-demand from CDN to keep initial payload small
+    const [svgContent, setSvgContent] = useState(null);
+    const [svgLoading, setSvgLoading] = useState(false);
+
     const [agreed, setAgreed] = useState(false);
     const [selectedFormat, setSelectedFormat] = useState(null);
     const [downloading, setDownloading] = useState(false);
@@ -200,10 +204,42 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
         finally { setDownloading(false); }
     };
 
-    const handleCopySvg = () => {
-        if (!logo?.svgContent) return;
-        navigator.clipboard.writeText(logo.svgContent);
-        setSvgCopied(true); setTimeout(() => setSvgCopied(false), 2000);
+    const handleCopySvg = async () => {
+        if (svgContent) {
+            navigator.clipboard.writeText(svgContent);
+            setSvgCopied(true); setTimeout(() => setSvgCopied(false), 2000);
+            return;
+        }
+        if (!logo?.svgUrl || svgLoading) return;
+        setSvgLoading(true);
+        try {
+            const res = await fetch(logo.svgUrl);
+            if (!res.ok) throw new Error("Failed to fetch SVG");
+            const text = await res.text();
+            setSvgContent(text);
+            navigator.clipboard.writeText(text);
+            setSvgCopied(true); setTimeout(() => setSvgCopied(false), 2000);
+        } catch (err) {
+            console.error("Failed to load SVG:", err);
+        } finally {
+            setSvgLoading(false);
+        }
+    };
+
+    const handleViewSvgCode = async () => {
+        if (svgContent || svgLoading) return;
+        if (!logo?.svgUrl) return;
+        setSvgLoading(true);
+        try {
+            const res = await fetch(logo.svgUrl);
+            if (!res.ok) throw new Error("Failed to fetch SVG");
+            const text = await res.text();
+            setSvgContent(text);
+        } catch (err) {
+            console.error("Failed to load SVG:", err);
+        } finally {
+            setSvgLoading(false);
+        }
     };
 
     const handleCopyColor = (hex) => {
@@ -796,7 +832,7 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                             draggable={false}
                                             onDragStart={e => e.preventDefault()}
                                         />
-                                        : <div className="preview-img-placeholder" dangerouslySetInnerHTML={{ __html: logo.svgContent || logo.logoName }} />
+                                        : <div className="preview-img-placeholder" dangerouslySetInnerHTML={{ __html: logo.logoName }} />
                                     }
                                     <div className="img-overlay-bar">
                                         {(selectedFormat || availableFormats[0]) && (
@@ -1009,7 +1045,7 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                 </button>
                             </div>
 
-                            {logo.svgContent && (
+                            {logo.svgUrl && (
                                 <div className="svg-card anim d1">
                                     <div className="svg-header">
                                         <div className="svg-title"><span className="svg-title-dot" />SVG Code</div>
@@ -1020,7 +1056,14 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                             }
                                         </button>
                                     </div>
-                                    <div className="svg-code">{logo.svgContent.slice(0, 300)}{logo.svgContent.length > 300 ? "…" : ""}</div>
+                                    {svgContent ? (
+                                        <div className="svg-code">{svgContent.slice(0, 300)}{svgContent.length > 300 ? "..." : ""}</div>
+                                    ) : (
+                                        <button className="view-svg-btn" onClick={handleViewSvgCode} disabled={svgLoading}
+                                            style={{ background: "none", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 16px", cursor: "pointer", color: "var(--muted)", fontSize: 12 }}>
+                                            {svgLoading ? "Loading..." : "View SVG Code"}
+                                        </button>
+                                    )}
                                 </div>
                             )}
                             {faqItems.length > 0 && (
