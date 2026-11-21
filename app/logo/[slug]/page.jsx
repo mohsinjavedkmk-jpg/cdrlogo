@@ -281,31 +281,35 @@ export default async function Page({ params }) {
     logo = result.logo;
     related = result.related;
     if (logo) {
-      if (logo.imageObjectSchema && Object.keys(logo.imageObjectSchema).length) {
-        // Licensing meta and the image fields are spread LAST so they always
-        // override any stale/wrong value stored in logo.imageObjectSchema.
-        imageObjectSchema = {
-          ...logo.imageObjectSchema,
-          ...GLOBAL_IMAGE_LICENSE_META,
-          // Referenced by the WebPage node below via primaryImageOfPage.
-          "@id": `${logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`}#primaryimage`,
-          // "url" must be the page the image belongs to, not the site root.
-          // The stored schema pointed every logo at https://www.cdrlogo.com,
-          // which weakens the image -> page association in Google Images.
-          url: logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`,
-          mainEntityOfPage: logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`,
-          contentUrl: logo.webpUrl,
-          thumbnailUrl: logo.webpUrl || logo.pngUrl,
-          encodingFormat: (logo.webpUrl || "").toLowerCase().endsWith(".png") ? "image/png" :
-            (logo.webpUrl || "").toLowerCase().endsWith(".jpg") || (logo.webpUrl || "").toLowerCase().endsWith(".jpeg") ? "image/jpeg" :
-            (logo.webpUrl || "").toLowerCase().endsWith(".svg") ? "image/svg+xml" :
-            "image/webp",
-          name: logo.logoName,
-          caption: logo.logoName,
-          width: 1200,
-          height: 1200,
-        };
-      }
+      const pageUrl = logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`;
+      // Single source of truth: generate ImageObject from logo data at runtime.
+      // Do not rely on stored DB value (which may be stale/inconsistent).
+      const desc = logo.imageObjectSchema?.description || `${logo.logoName} image on cdrlogo.com`;
+      imageObjectSchema = {
+        "@context": "https://schema.org",
+        "@type": "ImageObject",
+        // Referenced by the WebPage node below via primaryImageOfPage.
+        "@id": `${pageUrl}#primaryimage`,
+        // "url" must be the page the image belongs to, not the site root.
+        url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        // Prefer the optimized WebP preview (same as sitemap image URL).
+        contentUrl: logo.webpUrl,
+        thumbnailUrl: logo.webpUrl || logo.pngUrl,
+        encodingFormat: (logo.webpUrl || "").toLowerCase().endsWith(".png") ? "image/png" :
+          (logo.webpUrl || "").toLowerCase().endsWith(".jpg") || (logo.webpUrl || "").toLowerCase().endsWith(".jpeg") ? "image/jpeg" :
+          (logo.webpUrl || "").toLowerCase().endsWith(".svg") ? "image/svg+xml" :
+          "image/webp",
+        name: logo.logoName,
+        caption: logo.logoName,
+        // Dimensions of the optimized preview (always 1200x1200 from buildPreviewWebp).
+        width: 1200,
+        height: 1200,
+        description: desc,
+        ...GLOBAL_IMAGE_LICENSE_META,
+      };
+      // Update serialized logo so both representations match.
+      logo.imageObjectSchema = imageObjectSchema;
 
       // Always built from code; the stored breadcrumbSchema is ignored.
       breadcrumbSchema = buildBreadcrumbSchema(logo);
