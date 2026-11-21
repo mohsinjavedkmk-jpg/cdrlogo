@@ -202,11 +202,16 @@ function formatSize(bytes) {
 }
 
 function logoNameFromFolderName(folderName) {
-  return folderName
+  const name = folderName
     .replace(/^\d+\s+/, "")
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase())
     .trim();
+  // Ensure "Logo" is in the name if admin forgot to include it
+  if (!/\blogo\b/i.test(name)) {
+    return name + " Logo";
+  }
+  return name;
 }
 
 function generateSlugFromName(name) {
