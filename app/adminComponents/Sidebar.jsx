@@ -46,6 +46,7 @@ const NAV_ITEMS = [
 
   // 🔌 System / technical
   { key: "Api Integration", label: "Api Integration", icon: Key },
+  { key: "Tavily Keys", label: "Tavily API Keys", icon: Key },
   { key: "Email Templates", label: "Email Templates", icon: Mail },
 
   // ⚙️ Lowest priority (rarely changed)

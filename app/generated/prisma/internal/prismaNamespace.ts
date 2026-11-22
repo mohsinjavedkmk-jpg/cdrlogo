@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Logo: 'Logo',
+  TavilyApiKey: 'TavilyApiKey',
   Website: 'Website',
   User: 'User',
   Page: 'Page',
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "logo" | "website" | "user" | "page" | "log" | "logoRequest" | "contactMessage" | "blog" | "report" | "emailTemplate"
+    modelProps: "logo" | "tavilyApiKey" | "website" | "user" | "page" | "log" | "logoRequest" | "contactMessage" | "blog" | "report" | "emailTemplate"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -497,6 +498,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LogoCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LogoCountAggregateOutputType> | number
+        }
+      }
+    }
+    TavilyApiKey: {
+      payload: Prisma.$TavilyApiKeyPayload<ExtArgs>
+      fields: Prisma.TavilyApiKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TavilyApiKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TavilyApiKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.TavilyApiKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TavilyApiKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>
+        }
+        findMany: {
+          args: Prisma.TavilyApiKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>[]
+        }
+        create: {
+          args: Prisma.TavilyApiKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>
+        }
+        createMany: {
+          args: Prisma.TavilyApiKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TavilyApiKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.TavilyApiKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>
+        }
+        update: {
+          args: Prisma.TavilyApiKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.TavilyApiKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TavilyApiKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TavilyApiKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.TavilyApiKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TavilyApiKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.TavilyApiKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTavilyApiKey>
+        }
+        groupBy: {
+          args: Prisma.TavilyApiKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TavilyApiKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TavilyApiKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TavilyApiKeyCountAggregateOutputType> | number
         }
       }
     }
@@ -1259,6 +1334,18 @@ export const LogoScalarFieldEnum = {
 export type LogoScalarFieldEnum = (typeof LogoScalarFieldEnum)[keyof typeof LogoScalarFieldEnum]
 
 
+export const TavilyApiKeyScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  keyEnc: 'keyEnc',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TavilyApiKeyScalarFieldEnum = (typeof TavilyApiKeyScalarFieldEnum)[keyof typeof TavilyApiKeyScalarFieldEnum]
+
+
 export const WebsiteScalarFieldEnum = {
   id: 'id',
   categories: 'categories',
@@ -1726,6 +1813,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   logo?: Prisma.LogoOmit
+  tavilyApiKey?: Prisma.TavilyApiKeyOmit
   website?: Prisma.WebsiteOmit
   user?: Prisma.UserOmit
   page?: Prisma.PageOmit

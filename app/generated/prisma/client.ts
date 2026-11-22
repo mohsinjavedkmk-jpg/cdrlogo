@@ -47,6 +47,11 @@ export { Prisma }
  */
 export type Logo = Prisma.LogoModel
 /**
+ * Model TavilyApiKey
+ * 
+ */
+export type TavilyApiKey = Prisma.TavilyApiKeyModel
+/**
  * Model Website
  * 
  */

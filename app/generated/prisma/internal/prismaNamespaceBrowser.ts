@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Logo: 'Logo',
+  TavilyApiKey: 'TavilyApiKey',
   Website: 'Website',
   User: 'User',
   Page: 'Page',
@@ -131,6 +132,18 @@ export const LogoScalarFieldEnum = {
 } as const
 
 export type LogoScalarFieldEnum = (typeof LogoScalarFieldEnum)[keyof typeof LogoScalarFieldEnum]
+
+
+export const TavilyApiKeyScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  keyEnc: 'keyEnc',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TavilyApiKeyScalarFieldEnum = (typeof TavilyApiKeyScalarFieldEnum)[keyof typeof TavilyApiKeyScalarFieldEnum]
 
 
 export const WebsiteScalarFieldEnum = {

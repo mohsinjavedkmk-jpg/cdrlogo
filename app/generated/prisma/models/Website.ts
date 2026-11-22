@@ -517,10 +517,6 @@ export type WebsiteSumOrderByAggregateInput = {
   limit?: Prisma.SortOrder
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type EnumSearchProviderFieldUpdateOperationsInput = {
   set?: $Enums.SearchProvider
 }

@@ -21,6 +21,7 @@ import Report from "../adminComponents/Report";
 import { useRouter } from "next/navigation";
 import Email from "../adminComponents/EmailTemplate";
 import Tags from "../adminComponents/Tag";
+import TavilyKeyManager from "../adminComponents/TavilyKeyManager";
 import ApiReference from "../adminComponents/Api";
 import AdminFavourites from "../adminComponents/Favourite";
 import BulkUpload from "../adminComponents/BulkComponent";
@@ -45,6 +46,7 @@ const PAGE_TITLES = {
   "DCMA/Report": "DCMA / Report",
   "Email Templates": "Email Templates",
   "Api Integration": "Api Integration",
+  "Tavily Keys": "Tavily API Keys",
   "Favourites":"Favourites"
 
 };
@@ -118,6 +120,7 @@ export default function AdminPage() {
       case "Email Templates": return <Email dark={dark} />;
       case "Tags": return <Tags dark={dark} />;
       case "Api Integration" : return <ApiReference dark={dark} />;
+      case "Tavily Keys": return <TavilyKeyManager dark={dark} />;
       case "Favourites": return <AdminFavourites dark={dark} />;
       default:
         return (

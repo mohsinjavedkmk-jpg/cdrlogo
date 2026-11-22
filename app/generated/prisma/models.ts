@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Logo'
+export type * from './models/TavilyApiKey'
 export type * from './models/Website'
 export type * from './models/User'
 export type * from './models/Page'

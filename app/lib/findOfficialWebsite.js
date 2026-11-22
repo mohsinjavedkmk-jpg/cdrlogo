@@ -3,6 +3,7 @@
 // Returns "" if no website can be confirmed. It never guesses a domain.
 
 import OpenAI from "openai";
+import { getActiveTavilyKey } from "./getActiveTavilyKey";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -68,9 +69,9 @@ function isBlocked(host, brand) {
 }
 
 async function tavily(query, depth = "basic", max = 10) {
-  const key = process.env.TAVILY_API_KEY;
+  const key = await getActiveTavilyKey();
   if (!key) {
-    console.warn(`  [website] TAVILY_API_KEY is NOT set in this environment — search skipped, website will be blank`);
+    console.warn(`  [website] No active Tavily API key in database — search skipped, website will be blank`);
     return [];
   }
   try {
