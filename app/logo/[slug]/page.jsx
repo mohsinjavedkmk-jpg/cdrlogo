@@ -108,7 +108,11 @@ function sanitizeLogo(logo) {
 // metaTitle (which contained filler like "Vector AI PNG Edition").
 function buildPageTitle(logo) {
   if (!logo) return "Logo Download | CDRLogo";
-  return `${logo.logoName} – PNG, SVG, AI, CDR | CDRLogo`;
+  const name = logo.logoName;
+  const hasLogo = /\\blogo\\b/i.test(name);
+  return hasLogo
+    ? `${name} - PNG, SVG, AI, CDR | CDRLogo`
+    : `${name} Logo - PNG, SVG, AI, CDR | CDRLogo`;
 }
 
 // Cut text at a word boundary instead of mid-word.
