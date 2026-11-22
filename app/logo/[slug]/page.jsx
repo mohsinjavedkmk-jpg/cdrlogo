@@ -106,13 +106,15 @@ function sanitizeLogo(logo) {
 
 // <title> / og:title. Built from the clean logo name instead of the stored
 // metaTitle (which contained filler like "Vector AI PNG Edition").
+function ensureLogoSuffix(name) {
+  if (!name) return name;
+  return /\\blogo\\b/i.test(name) ? name : `${name} Logo`;
+}
+
 function buildPageTitle(logo) {
   if (!logo) return "Logo Download | CDRLogo";
-  const name = logo.logoName;
-  const hasLogo = /\\blogo\\b/i.test(name);
-  return hasLogo
-    ? `${name} - PNG, SVG, AI, CDR | CDRLogo`
-    : `${name} Logo - PNG, SVG, AI, CDR | CDRLogo`;
+  const name = ensureLogoSuffix(logo.logoName);
+  return `${name} - PNG, SVG, AI, CDR | CDRLogo`;
 }
 
 // Cut text at a word boundary instead of mid-word.
@@ -288,7 +290,7 @@ export default async function Page({ params }) {
       const pageUrl = logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`;
       // Single source of truth: generate ImageObject from logo data at runtime.
       // Do not rely on stored DB value (which may be stale/inconsistent).
-      const desc = logo.imageObjectSchema?.description || `${logo.logoName} image on cdrlogo.com`;
+      const desc = logo.imageObjectSchema?.description || `${ensureLogoSuffix(logo.logoName)} image on cdrlogo.com`;
       imageObjectSchema = {
         "@context": "https://schema.org",
         "@type": "ImageObject",
@@ -304,8 +306,8 @@ export default async function Page({ params }) {
           (logo.webpUrl || "").toLowerCase().endsWith(".jpg") || (logo.webpUrl || "").toLowerCase().endsWith(".jpeg") ? "image/jpeg" :
           (logo.webpUrl || "").toLowerCase().endsWith(".svg") ? "image/svg+xml" :
           "image/webp",
-        name: logo.logoName,
-        caption: logo.logoName,
+        name: ensureLogoSuffix(logo.logoName),
+        caption: ensureLogoSuffix(logo.logoName),
         // Dimensions of the optimized preview (always 1200x1200 from buildPreviewWebp).
         width: 1200,
         height: 1200,
@@ -382,7 +384,7 @@ export default async function Page({ params }) {
       : null;
 
   // The h1 uses the clean logo name; <title> uses buildPageTitle().
-  const h1Text = correctedLogo?.logoName || "";
+  const h1Text = ensureLogoSuffix(correctedLogo?.logoName) || "";
   const pageTitle = h1Text;
 
   return (
