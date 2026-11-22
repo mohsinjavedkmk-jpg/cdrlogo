@@ -7,6 +7,12 @@ import {
   RefreshCw, Trash2, ExternalLink, Check, X,
 } from "lucide-react";
 
+// Helper: ensure "Logo" is in the name if missing (display only, no DB change)
+function ensureLogoSuffix(name) {
+  if (!name) return name;
+  return /\blogo\b/i.test(name) ? name : `${name} Logo`;
+}
+
 // ─── Format config ────────────────────────────────────────────────────────
 const FORMAT_META = {
   ai:  { label: "AI",  color: "#f97316", bg: "#f9731615" },
@@ -145,7 +151,7 @@ function LogoCard({ logo, dark, onDelete }) {
         {logo.webpUrl ? (
           <img
             src={logo.webpUrl}
-            alt={logo.logoName}
+            alt={ensureLogoSuffix(logo.logoName)}
             style={{ maxWidth: "75%", maxHeight: "75%", objectFit: "contain" }}
             onError={e => { e.target.style.display = "none"; }}
           />
@@ -204,7 +210,7 @@ function LogoCard({ logo, dark, onDelete }) {
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
           marginBottom: 2,
         }}>
-          {logo.logoName}
+          {ensureLogoSuffix(logo.logoName)}
         </div>
         <div style={{ fontSize: 11, color: muted, fontFamily: "monospace", marginBottom: 9 }}>
           /{logo.slug}
