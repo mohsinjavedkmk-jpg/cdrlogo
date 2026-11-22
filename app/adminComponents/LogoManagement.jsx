@@ -2,6 +2,12 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 
+// Helper: ensure "Logo" is in the name if missing (display only)
+function ensureLogoSuffix(name) {
+  if (!name) return name;
+  return /\blogo\b/i.test(name) ? name : `${name} Logo`;
+}
+
 const PER_PAGE = 10;
 
 // ── Status badge ──────────────────────────────────────────────────────────────
@@ -172,7 +178,7 @@ function EditModal({ logo, dark, onClose, onSave, categories = [] }) {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <LogoAvatar name={logo.logoName} webpUrl={logo.webpUrl} dark={dark} />
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: text }}>{logo.logoName}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: text }}>{ensureLogoSuffix(logo.logoName)}</div>
               <div style={{ fontSize: 11, color: muted }}>{logo.category}</div>
             </div>
           </div>
@@ -519,7 +525,7 @@ function LogoSection({
               <div style={{
                 fontSize: 13, fontWeight: 700, color: text,
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-              }}>{logo.logoName}</div>
+              }}>{ensureLogoSuffix(logo.logoName)}</div>
               {logo.slug && (
                 <div style={{
                   fontSize: 11, color: muted, marginTop: 1,

@@ -1,6 +1,12 @@
 "use client";
 import { useState, useEffect } from "react";
 import React from "react";
+
+// Helper: ensure "Logo" is in the name if missing (display only)
+function ensureLogoSuffix(name) {
+  if (!name) return name;
+  return /\blogo\b/i.test(name) ? name : `${name} Logo`;
+}
 import Link from "next/link";
 
 export default function AdminFavourites({ dark = true }) {
@@ -175,7 +181,7 @@ export default function AdminFavourites({ dark = true }) {
                               : <span style={{ fontSize: 10, fontWeight: 800, color: muted }}>{logo.logoName.slice(0, 2).toUpperCase()}</span>
                             }
                           </div>
-                          <span style={{ fontWeight: 600, color: text, fontSize: 13 }}>{logo.logoName}</span>
+                          <span style={{ fontWeight: 600, color: text, fontSize: 13 }}>{ensureLogoSuffix(logo.logoName)}</span>
                         </div>
                       </td>
 
@@ -403,7 +409,7 @@ export default function AdminFavourites({ dark = true }) {
                                   }
                                 </div>
                                 <div>
-                                  <div style={{ fontSize: 12, fontWeight: 600, color: text }}>{logo.logoName}</div>
+                                  <div style={{ fontSize: 12, fontWeight: 600, color: text }}>{ensureLogoSuffix(logo.logoName)}</div>
                                   <div style={{ fontSize: 10, color: muted }}>{logo.category || "—"}</div>
                                 </div>
                               </Link>
