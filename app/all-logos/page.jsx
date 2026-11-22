@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "../lib/prisma";
-import "./logos.css";
+import { ensureLogoSuffix } from "../lib/ensureLogoSuffix";
 
 const SITE_URL = "https://www.cdrlogo.com";
 const PAGE_SIZE = 24;
@@ -111,7 +111,7 @@ export default async function LogosPage({ searchParams }) {
         {logos.map((logo) => (
           <li key={logo.slug}>
             <Link href={`/logo/${logo.slug}`} prefetch={false}>
-              {logo.logoName}
+              {ensureLogoSuffix(logo.logoName)}
             </Link>
           </li>
         ))}

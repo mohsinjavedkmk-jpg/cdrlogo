@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { useTrimmedSrc } from "./useTrimmedSrc";
+import { ensureLogoSuffix } from "../lib/ensureLogoSuffix";
 
 const ALPHABET = ["All", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
   "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "0-9"];
@@ -70,7 +71,7 @@ function LogoCard({ logo }) {
 
       <div className="card-body">
         <div className="card-title-row">
-          <div className="card-name">{logo.logoName}</div>
+          <div className="card-name">{ensureLogoSuffix(logo.logoName)}</div>
           {/* Badge lives in the body so nothing touches the white margins of the preview */}
           {logo.trending && (
             <span className="trending-badge">

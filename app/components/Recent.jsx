@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useTrimmedSrc } from "./useTrimmedSrc"; // use your actual path to the shared hook
+import { ensureLogoSuffix } from "../lib/ensureLogoSuffix";
 
 function timeAgo(dateStr) {
   const diffMs = Date.now() - new Date(dateStr).getTime();
@@ -64,14 +65,14 @@ function RecentCard({ logo }) {
               sizes="(max-width: 560px) 45vw, (max-width: 820px) 30vw, (max-width: 1100px) 22vw, 14vw"
             />
           ) : (
-            <span className="rl-brand-name">{logo.logoName}</span>
+            <span className="rl-brand-name">{ensureLogoSuffix(logo.logoName)}</span>
           )}
         </div>
       </div>
 
       <div className="rl-body">
         <div className="rl-title-row">
-          <span className="rl-name">{logo.logoName}</span>
+          <span className="rl-name">{ensureLogoSuffix(logo.logoName)}</span>
           {/* Badge lives in the body so nothing touches the white margins of the preview */}
           <span className="rl-badge">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

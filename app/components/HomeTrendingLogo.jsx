@@ -5,6 +5,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useTrimmedSrc } from "./useTrimmedSrc";
+import { ensureLogoSuffix } from "../lib/ensureLogoSuffix";
 
 const FORMAT_COLORS = {
   AI: { bg: "rgba(234,179,8,.12)", border: "rgba(234,179,8,.3)", color: "#fde68a", colorLight: "#92400e" },
@@ -61,14 +62,14 @@ function TrendingCard({ logo, dark }) {
               draggable={false}
               onDragStart={(e) => e.preventDefault()}
             />
-            : <span className="tl-brand-name">{logo.logoName}</span>
+            : <span className="tl-brand-name">{ensureLogoSuffix(logo.logoName)}</span>
           }
         </div>
       </div>
 
       <div className="tl-body">
         <div className="tl-title-row">
-          <span className="tl-name">{logo.logoName}</span>
+          <span className="tl-name">{ensureLogoSuffix(logo.logoName)}</span>
           {/* Badge lives in the body so nothing touches the white margins of the preview */}
           <span className="tl-badge">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

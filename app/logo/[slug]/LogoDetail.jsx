@@ -9,6 +9,7 @@ import { useSession } from "next-auth/react";
 import Footer from "../../components/Footer";
 import Image from "next/image";
 import { toSearchSlug } from "../../utils/searchSlug";
+import { ensureLogoSuffix } from "../../lib/ensureLogoSuffix";
 
 // Related-logo thumbnails load through a same-origin, robots-blocked proxy
 // (/api/ is disallowed in app/robots.js). This keeps the canvases visually
@@ -763,7 +764,7 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                 <span className="breadcrumb-sep">/</span>
                             </>
                         )}
-                        <h2 className="breadcrumb-current">{logo.logoName}</h2>
+                        <h2 className="breadcrumb-current">{ensureLogoSuffix(logo.logoName)}</h2>
                     </nav>
 
                     {/* ── inline search bar ─────────────────────────────────────────── */}
@@ -832,7 +833,7 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                             draggable={false}
                                             onDragStart={e => e.preventDefault()}
                                         />
-                                        : <div className="preview-img-placeholder" dangerouslySetInnerHTML={{ __html: logo.logoName }} />
+                                        : <div className="preview-img-placeholder" dangerouslySetInnerHTML={{ __html: ensureLogoSuffix(logo.logoName) }} />
                                     }
                                     <div className="img-overlay-bar">
                                         {(selectedFormat || availableFormats[0]) && (
@@ -926,7 +927,7 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                                         </svg>
                                     </div>
-                                    <div className="dl-title">Download {logo.logoName}</div>
+                                    <div className="dl-title">Download {ensureLogoSuffix(logo.logoName)}</div>
                                 </div>
                                 <div className="dl-sub">Choose your preferred format</div>
 
@@ -1139,7 +1140,7 @@ export default function LogoDetail({ logo: initialLogo, initialRelated = [], pag
                                                 }
                                             </div>
                                             <div className="related-body">
-                                                <div className="related-name"> {rel.logoName || rel.brand}</div>
+                                                <div className="related-name"> {ensureLogoSuffix(rel.logoName) || rel.brand}</div>
                                                 <div className="related-formats">
                                                     <span className="rf-tag rf-ai">AI</span>
                                                     <span className="rf-tag rf-cdr">CDR</span>
