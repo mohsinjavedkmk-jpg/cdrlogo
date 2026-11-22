@@ -218,7 +218,7 @@ export async function generateMetadata({ params }) {
 
     // og:type is "article" for logo reference pages (intentional).
     // Static value, so every current + future logo page inherits it.
-    const ogType = "article";
+    const ogType = "website";
 
     // Use the clean square PNG (falls back to webp) so the shared/indexed
     // image is the logo itself, not a cropped social card.

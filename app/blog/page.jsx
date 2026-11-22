@@ -58,7 +58,7 @@ export async function generateMetadata() {
       description,
       url: `${baseUrl}/blog`,
       siteName: "CDRLogo",
-      type: "website",
+      type: "article",
       images: [
         {
           url: image,
