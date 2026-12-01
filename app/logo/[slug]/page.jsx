@@ -4,6 +4,10 @@ import LogoDetail from "./LogoDetail";
 
 const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.cdrlogo.com";
 
+function stripTrailingSlash(url) {
+  return (url || "").replace(/\/+$/, "");
+}
+
 const GLOBAL_IMAGE_LICENSE_META = {
   copyrightNotice: "All trademarks belong to their respective owners",
   creditText: "CDRLogo Reference Library",
@@ -130,7 +134,7 @@ function truncateAtWord(text, max) {
 // value pointed position 2 at /logos, which is not a real path. Only URLs
 // that actually resolve are used: Home -> this logo page.
 function buildBreadcrumbSchema(logo) {
-  const pageUrl = logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`;
+  const pageUrl = stripTrailingSlash(logo.canonicalUrl) || `${SITE_URL}/logo/${logo.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -190,7 +194,7 @@ export async function generateMetadata({ params }) {
     }
 
     const canonicalUrl =
-      logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`;
+      stripTrailingSlash(logo.canonicalUrl) || `${SITE_URL}/logo/${logo.slug}`;
 
     const metaTitle = buildPageTitle(logo);
 
@@ -278,7 +282,7 @@ export default async function Page({ params }) {
     if (!logo) {
       notFound();
     }
-      const pageUrl = logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`;
+      const pageUrl = stripTrailingSlash(logo.canonicalUrl) || `${SITE_URL}/logo/${logo.slug}`;
       // Single source of truth: generate ImageObject from logo data at runtime.
       // Do not rely on stored DB value (which may be stale/inconsistent).
       const desc = logo.imageObjectSchema?.description || `${ensureLogoSuffix(logo.logoName)} image on cdrlogo.com`;
@@ -357,8 +361,9 @@ export default async function Page({ params }) {
   // Logos" block from becoming that page's primary image (the Google Images
   // "different image / different title" symptom).
   const pageUrl =
-    correctedLogo?.canonicalUrl ||
-    (correctedLogo ? `${SITE_URL}/logo/${correctedLogo.slug}` : null);
+    correctedLogo?.canonicalUrl
+      ? stripTrailingSlash(correctedLogo.canonicalUrl)
+      : (correctedLogo ? `${SITE_URL}/logo/${correctedLogo.slug}` : null);
   const webPageSchema =
     correctedLogo && pageUrl
       ? {
