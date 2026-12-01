@@ -5,8 +5,8 @@ export default function robots() {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
-        disallow: ["/admin/", "/api/", "/login", "/verify","/profile"],
+        allow: ["/", "/api/logo/fetch/slug"],
+        disallow: ["/admin/", "/api/", "/login", "/verify", "/profile"],
       },
       {
         userAgent: "GPTBot",

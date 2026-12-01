@@ -5,6 +5,7 @@ import bcrypt from "bcrypt";
 import { prisma } from "../../../lib/prisma";
 
 export const authOptions = {
+  trustHost: true,
   session: {
     strategy: "jwt",
   },

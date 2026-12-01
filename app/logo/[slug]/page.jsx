@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import LogoDetail from "./LogoDetail";
 
 const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.cdrlogo.com";
@@ -142,28 +143,16 @@ function buildBreadcrumbSchema(logo) {
 
 // cache() de-duplicates the call between generateMetadata() and Page()
 // within one request, so the API is hit once instead of twice.
+import { fetchLogoData } from "../../lib/fetchLogoData";
+
 const fetchLogo = cache(async (slug) => {
   try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/logo/fetch/slug`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug }),
-        next: { revalidate: 3600 },
-      }
-    );
+    const result = await fetchLogoData(slug);
+    const logo = result.logo;
+    const related = result.related || [];
 
-    if (!res.ok) return { logo: null, related: [] };
-
-    const json = await res.json();
-    const logo = json.data || json;
-    const related = Array.isArray(json.related) ? json.related : [];
-
-    // If API returned an error object, return null
     if (!logo || logo.error || !logo.slug) return { logo: null, related: [] };
 
-    // Sanitized once here, so metadata, schema and on-page text all read clean data.
     return { logo: sanitizeLogo(logo), related: deepClean(related) };
   } catch {
     return { logo: null, related: [] };
@@ -286,7 +275,9 @@ export default async function Page({ params }) {
     const result = await fetchLogo(slug);
     logo = result.logo;
     related = result.related;
-    if (logo) {
+    if (!logo) {
+      notFound();
+    }
       const pageUrl = logo.canonicalUrl || `${SITE_URL}/logo/${logo.slug}`;
       // Single source of truth: generate ImageObject from logo data at runtime.
       // Do not rely on stored DB value (which may be stale/inconsistent).
@@ -323,8 +314,7 @@ export default async function Page({ params }) {
       if (logo.faqSchema && Object.keys(logo.faqSchema).length) {
         faqSchema = logo.faqSchema;
       }
-    }
-  } catch (err) {
+    } catch (err) {
     console.error("[Page schema fetch]", err);
   }
 
